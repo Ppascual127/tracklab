@@ -32,11 +32,11 @@ The SQL preserves the current first-account-becomes-admin behaviour and prevents
 
 Role changes must call `public.set_profile_role(user_id, 'admin'|'user')`; never grant clients direct permission to update the `role` column.
 
-## Download behaviour
+## Target download behaviour (not deployed yet)
 
-The `register_mod_download(uuid)` RPC increments the count atomically and returns the private Storage path. The frontend must call the trusted Edge Function `download-mod`; that function validates the user's JWT, runs the RPC as that user, then creates a 60-second signed URL with the server-only service-role key. The archive bucket has no client SELECT policy, so users cannot bypass the counter by fetching an object directly. Never make the archive bucket public.
+The intended design is for a trusted Edge Function named `download-mod` to validate the user's JWT, verify that the mod is approved and has a private archive, increment the counter exactly once, and create a short-lived signed URL with a server-only service-role key. The archive bucket must have no client SELECT policy, so users cannot bypass the counter by fetching an object directly. Never make the archive bucket public.
 
-Deploy `supabase/functions/download-mod/index.ts` with the Supabase CLI. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` as function secrets (never expose the service-role key in the browser). Before production, replace the function's permissive CORS origin with the final site origin.
+The checked-in function is a scaffold, not ready to deploy against the live project: its RPC/field names do not yet match the current database. Reconcile it with the live `increment_download(post_id)` and `posts.file_url` contract first. Configure only server-side secrets in the function and restrict CORS to the final site origin before production.
 
 ## Important implementation work still required
 
