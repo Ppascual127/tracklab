@@ -16,13 +16,15 @@ Verified data currently in Base44:
 - 1 post: "Coming soon" in Karts; it has no archive file and zero downloads.
 - The production build and ESLint both passed in the source app.
 
-## Files and buckets
+## Important: live project status (verified 2026-12-26)
 
-Apply `supabase/migrations/202612260001_init.sql` to a new Supabase project.
+The connected project `track-lab` already exists and is active. It has migrations `20261212093100` and `20261226122148`, and the tables `profiles`, `categories` and `posts` with RLS enabled. It currently has 7 categories, 0 Supabase Auth users, 0 profiles and 0 posts. Its existing public Storage bucket is `post-images` (5 MB; JPEG/PNG/WebP/GIF). There is no private ZIP bucket and no Edge Function deployed yet.
 
-Buckets created:
-- `mod-images`: public image delivery, admin-only uploads/changes, 5 MB limit.
-- `mod-archives`: private ZIP storage, admin-only uploads/changes, 50 MB limit. Signed download access is limited to authenticated users and approved mods.
+**Do not apply `supabase/migrations/202612260001_init.sql` to the live project as an initial migration.** The current schema already exists and does not exactly match the draft download implementation: the live table uses `posts.file_url` and RPC `increment_download(post_id)`, while the draft function expects `register_mod_download` and `archive_path`. First reconcile the schema and add incremental migrations; do not recreate or overwrite existing tables/categories.
+
+The following buckets describe the intended target architecture, not the current live state:
+- `post-images`: public image delivery, admin-only uploads/changes, 5 MB limit (the current project already has this bucket).
+- `mod-archives`: private ZIP storage, admin-only uploads/changes, signed download access only through the trusted Edge Function (not created yet).
 
 ## First administrator safety
 
@@ -54,4 +56,4 @@ The Base44 data IDs are not Supabase UUIDs. Import categories by their unique sl
 
 ## GitHub status
 
-The repository is `Ppascual127/tracklab`. The GitHub connector can read repository metadata and reports admin/push permission, but its Contents API writes currently return HTTP 403 `Resource not accessible by integration`. Base44's built-in GitHub sync is also unavailable on the current Base44 plan (HTTP 402; Builder plan required). The source app remains unchanged; migration preparation is isolated on a private Base44 branch named `tracklab-supabase-migration-prep`.
+The repository is `Ppascual127/tracklab` (public); GitHub permissions now include admin and push. The definitive migration plan and preparation documents are committed on `main`. The complete application source has not yet been copied into this repository or converted to Supabase/static hosting. Base44's built-in GitHub sync is unavailable on the current Base44 plan (HTTP 402; Builder plan required), so the migration must be transferred through the available GitHub integration or another export route. The source app remains unchanged; preparation is isolated on the Base44 branch `tracklab-supabase-migration-prep`.
