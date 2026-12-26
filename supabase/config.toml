@@ -1,0 +1,2 @@
+[functions.download-mod]
+verify_jwt = true
