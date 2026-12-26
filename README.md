@@ -8,10 +8,13 @@ Kart Racing Pro Mods — migration preparation from Base44 to Supabase.
 - This repository contains the migration preparation only. The existing Base44 frontend has **not** yet been converted to a static Supabase client.
 - GitHub Pages deployment is not ready until the frontend migration and end-to-end tests are complete.
 
+## Definitive migration plan
+See [`docs/PLAN_DE_MIGRACION_DEFINITIVO.md`](docs/PLAN_DE_MIGRACION_DEFINITIVO.md) for the verified project state, all migration phases, security checks, testing gates, custom-domain setup and Base44 exit criteria.
+
 ## Supabase setup
 1. Open the intended Supabase project and confirm its project reference.
 2. Review `docs/SUPABASE_MIGRATION.md` before applying the SQL.
-3. Apply `supabase/migrations/202612260001_init.sql` only to a new/empty project after confirming the target.
+3. **Do not apply the draft initial migration to the existing `track-lab` project.** The live project already has migrations and tables; reconcile the schema and create incremental migrations first.
 4. Deploy the `download-mod` Edge Function and configure its server-side secrets.
 5. Keep public sign-up disabled/invite-only until the owner's first account is registered; the first account becomes admin.
 
